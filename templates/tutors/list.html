@@ -1,0 +1,483 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Все репетиторы - TutorBoard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .search-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 40px 0;
+        border-radius: 0 0 30px 30px;
+        margin-bottom: 30px;
+    }
+    .search-section h1 {
+        color: white;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+    .search-section .search-input {
+        border-radius: 50px;
+        padding: 15px 25px;
+        border: none;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+    .search-section .search-input:focus {
+        box-shadow: 0 5px 30px rgba(0,0,0,0.2);
+        outline: none;
+    }
+    .search-section .search-btn {
+        border-radius: 50px;
+        padding: 15px 35px;
+        background: #ff6b6b;
+        border: none;
+        font-weight: 600;
+        transition: all 0.3s;
+        color: white;
+    }
+    .search-section .search-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(255, 107, 107, 0.4);
+        background: #ff5252;
+        color: white;
+    }
+    .filter-section {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        margin-bottom: 25px;
+    }
+    .filter-section .form-control,
+    .filter-section .form-select {
+        border-radius: 10px;
+        border: 2px solid #e9ecef;
+        padding: 10px 15px;
+    }
+    .filter-section .form-control:focus,
+    .filter-section .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+    .filter-section .btn-filter {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 10px;
+        padding: 10px 30px;
+        font-weight: 600;
+        color: white;
+        transition: all 0.3s;
+    }
+    .filter-section .btn-filter:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+    .filter-section .btn-reset {
+        background: #e9ecef;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 30px;
+        font-weight: 600;
+        color: #333;
+        transition: all 0.3s;
+        text-decoration: none;
+        display: inline-block;
+        text-align: center;
+    }
+    .filter-section .btn-reset:hover {
+        background: #dee2e6;
+        color: #333;
+    }
+    .tutor-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+        transition: all 0.3s;
+        overflow: hidden;
+        height: 100%;
+        cursor: pointer;
+        background: white;
+    }
+    .tutor-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+    .tutor-card .card-img-top {
+        height: 220px;
+        object-fit: cover;
+        transition: all 0.3s;
+        width: 100%;
+    }
+    .tutor-card:hover .card-img-top {
+        transform: scale(1.05);
+    }
+    .tutor-card .no-photo {
+        height: 220px;
+        background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 60px;
+        color: #adb5bd;
+    }
+    .tutor-card .card-body {
+        padding: 20px;
+    }
+    .tutor-card .card-title {
+        font-weight: 700;
+        font-size: 18px;
+        margin-bottom: 10px;
+        color: #333;
+    }
+    .tutor-card .card-text {
+        color: #6c757d;
+        font-size: 14px;
+        margin-bottom: 10px;
+    }
+    .tutor-card .card-text i {
+        width: 18px;
+        color: #667eea;
+    }
+    .tutor-card .price-tag {
+        font-size: 20px;
+        font-weight: 700;
+        color: #28a745;
+    }
+    .tutor-card .price-tag small {
+        font-size: 14px;
+        color: #6c757d;
+    }
+    .tutor-card .subject-badge {
+        display: inline-block;
+        padding: 3px 12px;
+        background: #f0f0ff;
+        color: #667eea;
+        border-radius: 20px;
+        font-size: 12px;
+        margin: 2px;
+    }
+    .tutor-card .rating-stars {
+        color: #ffc107;
+    }
+    .tutor-card .rating-count {
+        font-size: 14px;
+        color: #6c757d;
+    }
+    .tutor-card .badge-format {
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 500;
+        color: white;
+    }
+    .tutor-card .badge-format.bg-success {
+        background: #28a745;
+    }
+    .tutor-card .badge-format.bg-danger {
+        background: #dc3545;
+    }
+    .tutor-card .badge-format.bg-warning {
+        background: #ffc107;
+        color: #333;
+    }
+    .tutor-card .card-footer {
+        background: transparent;
+        border-top: 1px solid #f0f0f0;
+        padding: 15px 20px;
+    }
+    .tutor-card .view-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 10px;
+        padding: 8px 25px;
+        font-weight: 600;
+        color: white;
+        transition: all 0.3s;
+        display: inline-block;
+        text-decoration: none;
+        font-size: 14px;
+    }
+    .tutor-card .view-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+    .pagination .page-link {
+        border-radius: 10px;
+        margin: 0 5px;
+        color: #667eea;
+        border: 2px solid #e9ecef;
+    }
+    .pagination .page-item.active .page-link {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-color: #667eea;
+        color: white;
+    }
+    .pagination .page-link:hover {
+        border-color: #667eea;
+        background: #f0f0ff;
+        color: #667eea;
+    }
+    .search-stats {
+        color: white;
+        opacity: 0.9;
+        margin-top: 10px;
+    }
+    .search-stats strong {
+        color: #ffd93d;
+    }
+    .filter-section .form-label {
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+    .filter-section .d-flex {
+        display: flex;
+        gap: 10px;
+    }
+    .filter-section .w-100 {
+        width: 100%;
+    }
+    .text-muted {
+        color: #6c757d;
+    }
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+        padding: 10px 30px;
+        border-radius: 10px;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Поисковая секция -->
+<div class="search-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 text-center">
+                <h1><i class="bi bi-search"></i> Найдите своего репетитора</h1>
+                <p class="text-white opacity-75 mb-4">Более 1000 репетиторов по всем предметам</p>
+
+                <form method="get" class="row g-2">
+                    <div class="col-md-9">
+                        <input type="text" class="form-control search-input"
+                               name="q" placeholder="Поиск по предмету, имени или описанию..."
+                               value="{{ search_query|default:'' }}">
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn search-btn w-100">
+                            <i class="bi bi-search"></i> Найти
+                        </button>
+                    </div>
+                </form>
+
+                {% if search_query %}
+                    <div class="search-stats">
+                        Найдено <strong>{{ page_obj.paginator.count }}</strong> репетиторов по запросу "{{ search_query }}"
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Фильтры -->
+    <div class="filter-section">
+        <form method="get" class="row g-3 align-items-end">
+            <!-- Сохраняем поисковый запрос -->
+            {% if search_query %}
+                <input type="hidden" name="q" value="{{ search_query }}">
+            {% endif %}
+
+            <div class="col-md-3">
+                <label class="form-label">Предмет</label>
+                <select class="form-select" name="subject">
+                    <option value="">Все предметы</option>
+                    {% for subject in subjects %}
+                        <option value="{{ subject.id }}" {% if request.GET.subject == subject.id|stringformat:"s" %}selected{% endif %}>
+                            {{ subject.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label">Формат</label>
+                <select class="form-select" name="format">
+                    <option value="">Любой</option>
+                    <option value="online" {% if request.GET.format == 'online' %}selected{% endif %}>Онлайн</option>
+                    <option value="offline" {% if request.GET.format == 'offline' %}selected{% endif %}>Очно</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label">Цена от</label>
+                <input type="number" class="form-control" name="price_min"
+                       placeholder="От" value="{{ request.GET.price_min|default:'' }}">
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label">Цена до</label>
+                <input type="number" class="form-control" name="price_max"
+                       placeholder="До" value="{{ request.GET.price_max|default:'' }}">
+            </div>
+
+            <div class="col-md-3">
+                <div class="d-flex">
+                    <button type="submit" class="btn btn-filter w-100">
+                        <i class="bi bi-funnel"></i> Применить
+                    </button>
+                    <a href="{% url 'tutors:list' %}" class="btn btn-reset">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Карточки репетиторов -->
+    <div class="row">
+        {% for tutor in page_obj %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="tutor-card" onclick="window.location.href='{{ tutor.get_absolute_url }}'">
+                    {% if tutor.photo %}
+                        <img src="{{ tutor.photo.url }}" class="card-img-top" alt="{{ tutor.title }}">
+                    {% else %}
+                        <div class="no-photo">
+                            <i class="bi bi-person"></i>
+                        </div>
+                    {% endif %}
+
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title">{{ tutor.title|truncatechars:35 }}</h5>
+                            <span class="badge-format
+                                {% if tutor.teaching_format == 'online' %}bg-success
+                                {% elif tutor.teaching_format == 'offline' %}bg-danger
+                                {% else %}bg-warning{% endif %}">
+                                {{ tutor.get_teaching_format_display }}
+                            </span>
+                        </div>
+
+                        <p class="card-text">
+                            <i class="bi bi-person"></i> {{ tutor.user.get_full_name|default:tutor.user.username }}
+                        </p>
+
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                {% for subject in tutor.subjects.all|slice:":2" %}
+                                    <span class="subject-badge">{{ subject.name }}</span>
+                                {% endfor %}
+                                {% if tutor.subjects.count > 2 %}
+                                    <span class="subject-badge">+{{ tutor.subjects.count|add:"-2" }}</span>
+                                {% endif %}
+                            </div>
+                            <span class="price-tag">
+                                {{ tutor.price_per_hour }} <small>₽/ч</small>
+                            </span>
+                        </div>
+
+                        <div class="d-flex align-items-center">
+                            <div class="rating-stars me-2">
+                                {% if tutor.average_rating %}
+                                    {% for i in "12345"|make_list %}
+                                        {% if forloop.counter <= tutor.average_rating %}
+                                            <i class="bi bi-star-fill"></i>
+                                        {% elif forloop.counter <= tutor.average_rating|add:0.5 %}
+                                            <i class="bi bi-star-half"></i>
+                                        {% else %}
+                                            <i class="bi bi-star"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                {% else %}
+                                    <span class="text-muted">Нет оценок</span>
+                                {% endif %}
+                            </div>
+                            <span class="rating-count">({{ tutor.reviews_count }})</span>
+                        </div>
+                    </div>
+
+                    <div class="card-footer">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                <i class="bi bi-clock"></i> Опыт: {{ tutor.experience_years }} лет
+                            </small>
+                            <span class="view-btn btn btn-sm">
+                                Смотреть <i class="bi bi-arrow-right"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <i class="bi bi-search display-1 text-muted"></i>
+                    <h3 class="mt-3">Ничего не найдено</h3>
+                    <p class="text-muted">Попробуйте изменить параметры поиска</p>
+                    <a href="{% url 'tutors:list' %}" class="btn btn-primary">
+                        <i class="bi bi-arrow-counterclockwise"></i> Сбросить фильтры
+                    </a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Пагинация -->
+    {% if page_obj.has_other_pages %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1{% if search_query %}&q={{ search_query }}{% endif %}">
+                            <i class="bi bi-chevron-double-left"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    {% if num == page_obj.number %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ num }}</span>
+                        </li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}{% if search_query %}&q={{ search_query }}{% endif %}">
+                                {{ num }}
+                            </a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&q={{ search_query }}{% endif %}">
+                            <i class="bi bi-chevron-double-right"></i>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+</div>
+{% endblock %}

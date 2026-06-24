@@ -1,0 +1,496 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ tutor.title }} - TutorBoard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .tutor-profile-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+    .tutor-profile-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 30px;
+        color: white;
+        position: relative;
+    }
+    .tutor-avatar {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        border: 4px solid white;
+        object-fit: cover;
+        margin: 0 auto 15px;
+        display: block;
+        background: white;
+    }
+    .tutor-avatar-placeholder {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        border: 4px solid white;
+        margin: 0 auto 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255,255,255,0.2);
+        color: white;
+        font-size: 60px;
+    }
+    .tutor-name {
+        text-align: center;
+        font-weight: 700;
+        font-size: 28px;
+        margin-bottom: 5px;
+    }
+    .tutor-title {
+        text-align: center;
+        opacity: 0.9;
+        font-size: 18px;
+    }
+    .rating-badge {
+        display: inline-block;
+        background: rgba(255,255,255,0.2);
+        padding: 8px 20px;
+        border-radius: 20px;
+        margin-top: 10px;
+    }
+    .rating-badge .stars {
+        color: #ffc107;
+        margin-right: 5px;
+    }
+    .info-section {
+        padding: 25px;
+        border-bottom: 1px solid #e9ecef;
+    }
+    .info-section:last-child {
+        border-bottom: none;
+    }
+    .info-section h5 {
+        color: #667eea;
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+    .info-section h5 i {
+        margin-right: 10px;
+    }
+    .info-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;
+        padding: 8px 12px;
+        background: #f8f9fa;
+        border-radius: 8px;
+    }
+    .info-item i {
+        width: 25px;
+        color: #667eea;
+        margin-right: 10px;
+    }
+    .info-item .label {
+        font-weight: 500;
+        margin-right: 10px;
+        min-width: 80px;
+    }
+    .info-item .value {
+        color: #333;
+    }
+    .subject-badge {
+        display: inline-block;
+        padding: 5px 15px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 20px;
+        margin: 3px;
+        font-size: 14px;
+    }
+    .platform-badge {
+        display: inline-block;
+        padding: 5px 15px;
+        background: #e9ecef;
+        color: #333;
+        border-radius: 20px;
+        margin: 3px;
+        font-size: 14px;
+    }
+    .price-display {
+        font-size: 32px;
+        font-weight: 700;
+        color: #28a745;
+    }
+    .price-display small {
+        font-size: 18px;
+        color: #6c757d;
+    }
+    .review-card {
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        margin-bottom: 15px;
+        padding: 20px;
+    }
+    .review-card .review-author {
+        font-weight: 600;
+        color: #333;
+    }
+    .review-card .review-date {
+        font-size: 12px;
+        color: #999;
+    }
+    .review-card .review-rating {
+        color: #ffc107;
+    }
+    .review-card .review-text {
+        margin-top: 10px;
+        color: #555;
+    }
+    .contact-btn {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        border: none;
+        padding: 12px 30px;
+        border-radius: 10px;
+        font-weight: 600;
+        color: white;
+        transition: all 0.3s;
+        display: inline-block;
+        text-decoration: none;
+    }
+    .contact-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(40, 167, 69, 0.4);
+        color: white;
+    }
+    .edit-btn {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        border: none;
+        padding: 8px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        color: white;
+        transition: all 0.3s;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .edit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(79, 172, 254, 0.4);
+        color: white;
+    }
+    .rating-stars-display {
+        color: #ffc107;
+        font-size: 20px;
+    }
+    .review-form-container {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 20px;
+    }
+    .review-form-container .form-control {
+        border-radius: 8px;
+        border: 2px solid #e9ecef;
+    }
+    .review-form-container .form-control:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+    .review-form-container .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        padding: 10px 30px;
+        border-radius: 8px;
+        font-weight: 600;
+    }
+    .review-form-container .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+    }
+    .no-reviews {
+        text-align: center;
+        padding: 40px;
+        color: #999;
+    }
+    .no-reviews i {
+        font-size: 48px;
+        display: block;
+        margin-bottom: 15px;
+    }
+    .experience-text {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        border-left: 4px solid #667eea;
+        margin-top: 10px;
+    }
+    .back-link {
+        color: white;
+        text-decoration: none;
+        opacity: 0.8;
+        transition: all 0.3s;
+    }
+    .back-link:hover {
+        color: white;
+        opacity: 1;
+        text-decoration: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <!-- Левая колонка - Профиль -->
+        <div class="col-lg-4">
+            <div class="tutor-profile-card">
+                <div class="tutor-profile-header">
+                    <a href="{% url 'tutors:list' %}" class="back-link">
+                        <i class="bi bi-arrow-left"></i> Назад к списку
+                    </a>
+
+                    {% if tutor.photo %}
+                        <img src="{{ tutor.photo.url }}" class="tutor-avatar" alt="{{ tutor.title }}">
+                    {% else %}
+                        <div class="tutor-avatar-placeholder">
+                            <i class="bi bi-person"></i>
+                        </div>
+                    {% endif %}
+
+                    <h2 class="tutor-name">{{ tutor.user.get_full_name|default:tutor.user.username }}</h2>
+                    <p class="tutor-title">{{ tutor.title }}</p>
+
+                    <div class="text-center">
+                        <div class="rating-badge">
+                            <span class="stars">
+                                {% if average_rating %}
+                                    {% for i in "12345"|make_list %}
+                                        {% if forloop.counter <= average_rating %}
+                                            <i class="bi bi-star-fill"></i>
+                                        {% elif forloop.counter <= average_rating|add:0.5 %}
+                                            <i class="bi bi-star-half"></i>
+                                        {% else %}
+                                            <i class="bi bi-star"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                {% else %}
+                                    <i class="bi bi-star"></i>
+                                    <i class="bi bi-star"></i>
+                                    <i class="bi bi-star"></i>
+                                    <i class="bi bi-star"></i>
+                                    <i class="bi bi-star"></i>
+                                {% endif %}
+                            </span>
+                            <span>
+                                {% if average_rating %}
+                                    {{ average_rating }} / 5 ({{ reviews.count }} отзывов)
+                                {% else %}
+                                    Нет оценок
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-section">
+                    <h5><i class="bi bi-info-circle"></i> Основная информация</h5>
+
+                    <div class="info-item">
+                        <i class="bi bi-mortarboard"></i>
+                        <span class="label">Образование:</span>
+                        <span class="value">{{ tutor.get_education_display }}</span>
+                    </div>
+
+                    <div class="info-item">
+                        <i class="bi bi-clock"></i>
+                        <span class="label">Опыт:</span>
+                        <span class="value">{{ tutor.experience_years }} лет</span>
+                    </div>
+
+                    <div class="info-item">
+                        <i class="bi bi-cash"></i>
+                        <span class="label">Цена:</span>
+                        <span class="price-display">{{ tutor.price_per_hour }} ₽ <small>/ час</small></span>
+                    </div>
+
+                    <div class="info-item">
+                        <i class="bi bi-calendar-event"></i>
+                        <span class="label">Формат:</span>
+                        <span class="value">
+                            {% if tutor.teaching_format == 'online' %}
+                                <span class="badge bg-success">Онлайн</span>
+                            {% elif tutor.teaching_format == 'offline' %}
+                                <span class="badge bg-danger">Очно</span>
+                            {% else %}
+                                <span class="badge bg-warning">Оба варианта</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="info-section">
+                    <h5><i class="bi bi-book"></i> Предметы</h5>
+                    <div>
+                        {% for subject in tutor.subjects.all %}
+                            <span class="subject-badge">{{ subject.name }}</span>
+                        {% empty %}
+                            <p class="text-muted">Предметы не указаны</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                {% if tutor.platforms %}
+                <div class="info-section">
+                    <h5><i class="bi bi-laptop"></i> Платформы</h5>
+                    <div>
+                        {% for platform in tutor.platforms %}
+                            <span class="platform-badge">{{ platform }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="info-section">
+                    <h5><i class="bi bi-phone"></i> Контакты</h5>
+
+                    {% if tutor.phone %}
+                    <div class="info-item">
+                        <i class="bi bi-telephone"></i>
+                        <span class="value">{{ tutor.phone }}</span>
+                    </div>
+                    {% endif %}
+
+                    {% if tutor.email %}
+                    <div class="info-item">
+                        <i class="bi bi-envelope"></i>
+                        <span class="value">{{ tutor.email }}</span>
+                    </div>
+                    {% endif %}
+
+                    {% if tutor.telegram %}
+                    <div class="info-item">
+                        <i class="bi bi-telegram"></i>
+                        <span class="value">@{{ tutor.telegram }}</span>
+                    </div>
+                    {% endif %}
+
+                    {% if not tutor.phone and not tutor.email and not tutor.telegram %}
+                        <p class="text-muted">Контакты не указаны</p>
+                    {% endif %}
+                </div>
+
+                <div class="info-section text-center">
+                    {% if user.is_authenticated and user == tutor.user %}
+                        <a href="{% url 'tutors:edit' %}" class="edit-btn">
+                            <i class="bi bi-pencil"></i> Редактировать профиль
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Правая колонка - О преподавателе и отзывы -->
+        <div class="col-lg-8">
+            <!-- О преподавателе -->
+            <div class="tutor-profile-card mb-4">
+                <div class="info-section">
+                    <h5><i class="bi bi-person-lines-fill"></i> О преподавателе</h5>
+                    <p>{{ tutor.about|linebreaks }}</p>
+
+                    {% if tutor.experience_description %}
+                        <h6 class="mt-3"><i class="bi bi-briefcase"></i> Опыт работы</h6>
+                        <div class="experience-text">
+                            {{ tutor.experience_description|linebreaks }}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Отзывы -->
+            <div class="tutor-profile-card">
+                <div class="info-section">
+                    <h5>
+                        <i class="bi bi-star"></i> Отзывы ({{ reviews.count }})
+                    </h5>
+
+                    <!-- Форма для отзыва -->
+                    {% if user.is_authenticated and user != tutor.user %}
+                        <button class="btn btn-outline-primary btn-sm mb-3" type="button" data-bs-toggle="collapse" data-bs-target="#reviewForm">
+                            <i class="bi bi-pencil"></i> Написать отзыв
+                        </button>
+
+                        <div class="collapse review-form-container" id="reviewForm">
+                            <h6>Оставить отзыв</h6>
+                            <form method="post">
+                                {% csrf_token %}
+
+                                <div class="mb-3">
+                                    <label class="form-label">Оценка</label>
+                                    <div>
+                                        {% for radio in form.rating %}
+                                            <div class="form-check form-check-inline">
+                                                {{ radio.tag }}
+                                                <label class="form-check-label" for="{{ radio.id_for_label }}">
+                                                    {{ radio.choice_label }} ⭐
+                                                </label>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="{{ form.text.id_for_label }}" class="form-label">Текст отзыва</label>
+                                    {{ form.text }}
+                                </div>
+
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-send"></i> Отправить отзыв
+                                </button>
+                            </form>
+                        </div>
+                    {% elif not user.is_authenticated %}
+                        <p class="text-muted">
+                            <a href="{% url 'account_login' %}">Войдите</a>, чтобы оставить отзыв
+                        </p>
+                    {% elif user == tutor.user %}
+                        <p class="text-muted">Вы не можете оставить отзыв о себе</p>
+                    {% endif %}
+
+                    <!-- Список отзывов -->
+                    {% if reviews %}
+                        {% for review in reviews %}
+                            <div class="review-card">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <span class="review-author">
+                                            <i class="bi bi-person-circle"></i>
+                                            {{ review.author.get_full_name|default:review.author.username }}
+                                        </span>
+                                        <span class="review-date">• {{ review.created_at|date:"d.m.Y" }}</span>
+                                    </div>
+                                    <div class="review-rating">
+                                        {% for i in "12345"|make_list %}
+                                            {% if forloop.counter <= review.rating %}
+                                                <i class="bi bi-star-fill"></i>
+                                            {% else %}
+                                                <i class="bi bi-star"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <p class="review-text">{{ review.text }}</p>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="no-reviews">
+                            <i class="bi bi-chat-square-text"></i>
+                            <p>Пока нет отзывов. Будьте первым!</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}>
